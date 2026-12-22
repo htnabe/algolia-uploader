@@ -4,11 +4,11 @@
 
 ## 1. 開発環境の準備
 
-- Bun 1.4.3 と Node.js 22.22.1 を使用してください。
+- CI は Node.js 22.22.1 でテストします。`npm run update` で依存関係を更新するときは npm 11.21.3 と、Node.js 22.22.2 以降の 22 系、24.15.0 以降の 24 系、または 26 以降を使用してください。
 - 依存関係をインストールします。
 
 ```bash
-bun install
+npm ci
 ```
 
 - 実行確認が必要な場合は、[quick-start.ja.md](./quick-start.ja.md) を参照して `.env` を準備してください。
@@ -18,7 +18,7 @@ bun install
 CLI をローカル実行します。
 
 ```bash
-bun run dev
+npm run dev
 ```
 
 入力ディレクトリと Algolia 認証情報は環境変数で指定します。
@@ -28,32 +28,33 @@ bun run dev
 - ビルド:
 
 ```bash
-bun run build
+npm run build
 ```
 
 - Lint:
 
 ```bash
-bun run lint
+npm run lint
 ```
 
 - Lint 自動修正:
 
 ```bash
-bun run lint:fix
+npm run lint:fix
 ```
 
 - 単体テスト:
 
 ```bash
-bun run test
+npm test
 ```
 
 ## 4. 単体試験の方針
 
 - 振る舞いを変更した場合は、必ずテストを追加または更新してください。
 - テストは決定的で独立した状態を保ってください。
-- push 前に `bun run test` を実行してください。
+- push 前に `npm test` を実行してください。
+- ワークフローの `uses:` を変更した場合は、[GitHub Actions ロックファイル拡張機能](https://github.com/github/gh-actions-lock)の `gh actions-lock` で `.github/workflows/actions.lock` を再生成してください。`gh actions-lock --verify` で確認し、ワークフローと一緒にコミットします。
 - pre-push フックでもテストが実行されるため、失敗は解消してください。
 
 ## 5. ワークフローとプルリクエスト

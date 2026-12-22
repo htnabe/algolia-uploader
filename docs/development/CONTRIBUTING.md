@@ -4,11 +4,11 @@ This guide is for developers contributing to this repository.
 
 ## 1. Development environment setup
 
-- Use Bun 1.4.3 and Node.js 22.22.1.
+- CI tests on Node.js 22.22.1. Use npm 11.21.3 to update dependencies with `npm run update`, which requires Node.js 22.22.2 or newer in the 22 line, 24.15.0 or newer in the 24 line, or Node.js 26+.
 - Install dependencies:
 
 ```bash
-bun install
+npm ci
 ```
 
 - For runtime checks, prepare `.env` as described in [quick-start.md](./quick-start.md).
@@ -18,7 +18,7 @@ bun install
 Run the CLI locally:
 
 ```bash
-bun run dev
+npm run dev
 ```
 
 Use your local input directory and Algolia credentials through environment variables.
@@ -28,32 +28,33 @@ Use your local input directory and Algolia credentials through environment varia
 - Build:
 
 ```bash
-bun run build
+npm run build
 ```
 
 - Lint:
 
 ```bash
-bun run lint
+npm run lint
 ```
 
 - Lint with autofix:
 
 ```bash
-bun run lint:fix
+npm run lint:fix
 ```
 
 - Unit tests:
 
 ```bash
-bun run test
+npm test
 ```
 
 ## 4. Unit test policy
 
 - Add or update tests for every behavior change.
 - Keep tests deterministic and isolated.
-- Run `bun run test` before pushing.
+- Run `npm test` before pushing.
+- After editing a workflow's `uses:` entries, regenerate `.github/workflows/actions.lock` with the [GitHub Actions lockfile extension](https://github.com/github/gh-actions-lock) (`gh actions-lock`), verify it with `gh actions-lock --verify`, and commit it with the workflow.
 - Pre-push hook also runs tests. Do not bypass failures.
 
 ## 5. Workflow and pull requests
