@@ -7,6 +7,7 @@ Directory-level map of the repository.
 - `.github/`: CI workflows and copilot-related documentation.
 - `.husky/`: Git hooks for pre-commit and pre-push checks.
 - `src/`: Application source code and co-located Vitest test suites.
+- `scripts/`: Maintainer checks and their tests; not part of the published CLI.
 - `docs/`: Supporting project documentation.
 - `README.md`: Usage and environment setup.
 - `package.json`: Scripts, dependencies, and lint-staged config.

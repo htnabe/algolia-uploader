@@ -54,7 +54,7 @@ npm test
 - 振る舞いを変更した場合は、必ずテストを追加または更新してください。
 - テストは決定的で独立した状態を保ってください。
 - push 前に `npm test` を実行してください。
-- ワークフローの `uses:` を変更した場合は、[GitHub Actions ロックファイル拡張機能](https://github.com/github/gh-actions-lock)の `gh actions-lock` で `.github/workflows/actions.lock` を再生成してください。`gh actions-lock --verify` で確認し、ワークフローと一緒にコミットします。
+- ワークフローの `uses:` を変更した場合は、[GitHub Actions ロックファイル拡張機能](https://github.com/github/gh-actions-lock)の `gh actions-lock` で `.github/workflows/actions.lock` を再生成してください。`npm run check:actions-lock` で確認し、ワークフローと一緒にコミットします。
 - pre-push フックでもテストが実行されるため、失敗は解消してください。
 
 ## 5. ワークフローとプルリクエスト

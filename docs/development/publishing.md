@@ -34,7 +34,7 @@ Before using the publish flow, configure the GitHub Actions settings required by
   3. Confirm the CI workflow has passed on the merge commit to `main`
   4. The publish workflow is triggered only after the test workflow succeeds on that `main` commit
   5. Publish to npm only when `package.json` or `package-lock.json` changed and the version increased
-  6. After `npm publish` succeeds, the repository owner creates the `v<version>` tag locally on that `main` commit and pushes it
+  6. After `npm publish` succeeds and the public registry serves the version, the repository owner creates the `v<version>` tag locally on that `main` commit and pushes it
   7. The tag push triggers `github-release.yml`, which creates the GitHub Release
 - The GitHub Actions publish workflow is intentionally not triggered by a GitHub Release event.
 
@@ -94,8 +94,12 @@ The publish workflow therefore never creates tags or Releases; those flows are f
 4. Open a PR from `dev` to `main`, poll its CI, and merge only after it succeeds.
 5. Poll the publish workflow run for the `main` merge commit.
 6. If the `main` push passed the release version gate, the publish workflow automatically publishes to npm.
-7. After `npm publish` succeeds, create the `v<version>` tag locally on that `main` commit and push it.
+7. Verify the npm version, dist-tag, tarball integrity, and `gitHead` with `npm run check:release` in `--before-tag` mode. Then tag that commit and push it.
 8. The tag push triggers the GitHub Release workflow, which creates the Release.
+
+The check is read-only and requires `npm ci`; checking the completed GitHub Release also requires authenticated `gh`. Pass `--dist-tag latest` for a new stable release or the expected prerelease channel. Omit `--dist-tag` when inspecting an older version that is no longer the channel head.
+
+If publication succeeds but the public registry returns 404 for the version or tarball, retry the read-only check at intervals for up to five minutes. If it still fails, stop before tagging and report that registry publication could not be verified. Do not republish or reversion based on a 404 alone.
 
 ## Command Example
 
@@ -129,26 +133,26 @@ gh pr merge <pr-number> --merge --delete-branch=false
 ### 4) Poll the publish workflow after the merge to main
 
 ```bash
-git checkout main
-git pull origin main
-# The publish workflow runs automatically after successful main CI.
-RUN_ID=$(gh run list --workflow="Secure Publish to npm" --branch main --limit 1 --json databaseId --jq '.[0].databaseId')
+# Replace 123 with the merged dev-to-main PR number.
+RELEASE_SHA=$(gh pr view 123 --json mergeCommit --jq '.mergeCommit.oid')
+# If no matching run exists yet, wait for the successful main test run.
+RUN_ID=$(gh run list --workflow=publish.yml --branch main --commit "$RELEASE_SHA" --limit 1 --json databaseId --jq '.[0].databaseId')
 timeout 300 gh run watch "${RUN_ID}" --exit-status
 ```
 
 ### 5) Create and push the release tag locally
 
 ```bash
-# only after the publish workflow succeeded
-git checkout main
-git pull origin main
-git tag -a v0.0.13 -m "v0.0.13"
+# Only after the exact publish run succeeded.
+npm run check:release -- 0.0.13 --dist-tag latest --before-tag --commit "$RELEASE_SHA"
+git fetch origin main
+git tag -a v0.0.13 "$RELEASE_SHA" -m "v0.0.13"
 git push origin refs/tags/v0.0.13
 
 # the tag push triggers the GitHub Release workflow
-RELEASE_RUN_ID=$(gh run list --workflow="Create GitHub Release from Tag" --limit 1 --json databaseId --jq '.[0].databaseId')
+RELEASE_RUN_ID=$(gh run list --workflow=github-release.yml --branch v0.0.13 --commit "$RELEASE_SHA" --limit 1 --json databaseId --jq '.[0].databaseId')
 timeout 300 gh run watch "${RELEASE_RUN_ID}" --exit-status
-gh release view v0.0.13
+npm run check:release -- 0.0.13 --dist-tag latest
 ```
 
 ### 6) Pre-release example (beta)

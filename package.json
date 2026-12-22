@@ -45,6 +45,8 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "lint:staged": "lint-staged",
+    "check:actions-lock": "gh actions-lock --verify --fail-on-warning",
+    "check:release": "node scripts/check-release.mjs",
     "typecheck": "tsgo -p tsconfig.json --noEmit",
     "test": "vitest run",
     "dev": "JITI_TSCONFIG_PATHS=true dotenvx run -f .env.local jiti ./src/index.ts",

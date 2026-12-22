@@ -54,7 +54,7 @@ npm test
 - Add or update tests for every behavior change.
 - Keep tests deterministic and isolated.
 - Run `npm test` before pushing.
-- After editing a workflow's `uses:` entries, regenerate `.github/workflows/actions.lock` with the [GitHub Actions lockfile extension](https://github.com/github/gh-actions-lock) (`gh actions-lock`), verify it with `gh actions-lock --verify`, and commit it with the workflow.
+- After editing a workflow's `uses:` entries, regenerate `.github/workflows/actions.lock` with the [GitHub Actions lockfile extension](https://github.com/github/gh-actions-lock) (`gh actions-lock`), verify it with `npm run check:actions-lock`, and commit it with the workflow.
 - Pre-push hook also runs tests. Do not bypass failures.
 
 ## 5. Workflow and pull requests
