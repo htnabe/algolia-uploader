@@ -17,7 +17,8 @@ updates:
     commit-message:
       prefix: "chore(deps)"
 
-  - package-ecosystem: "bun"
+  # target-branch applies to version updates; security updates use the default branch.
+  - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: weekly
@@ -25,6 +26,22 @@ updates:
       default-days: 7
     target-branch: "dev"
     open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      vitest:
+        applies-to: version-updates
+        patterns:
+          - "vitest"
+          - "@vitest/coverage-v8"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: weekly
+    target-branch: "dev"
     labels:
       - "dependencies"
     commit-message:

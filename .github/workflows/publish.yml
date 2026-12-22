@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 permissions:
-  id-token: write  # Required for OIDC
+  id-token: write # Required for OIDC
   contents: read
 
 concurrency:
@@ -22,23 +22,19 @@ jobs:
       should_publish: ${{ steps.release_gate.outputs.should_publish }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 22.22.1
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.3
+          package-manager-cache: false
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: npm ci
 
       - name: Determine whether this is a release bump
         id: release_gate
@@ -56,7 +52,7 @@ jobs:
             exit 0
           fi
 
-          if git diff --name-only "${HEAD_SHA}^" "${HEAD_SHA}" -- package.json bun.lock | grep -qE '^(package\.json|bun\.lock)$'; then
+          if git diff --name-only "${HEAD_SHA}^" "${HEAD_SHA}" -- package.json package-lock.json | grep -qE '^(package\.json|package-lock\.json)$'; then
             PACKAGE_FILES_CHANGED=true
           else
             PACKAGE_FILES_CHANGED=false
@@ -77,12 +73,9 @@ jobs:
             exit 0
           fi
 
-          # -p/--include-prerelease is required so that prerelease versions (e.g. 0.0.20-rc.1)
-          # are considered against a range built from a non-prerelease previous version
-          # (e.g. >0.0.19). Without it, node-semver's range matching always excludes
-          # prerelease versions unless the range itself carries a prerelease on the same
-          # [major, minor, patch] tuple, which incorrectly skipped every new rc/beta release.
-          if ! bunx semver -p -r ">${PREVIOUS_VERSION}" "${CURRENT_VERSION}" >/dev/null 2>&1; then
+          INCREASED=$(node -p 'require("semver").gt(process.argv[1], process.argv[2])' \
+            "${CURRENT_VERSION}" "${PREVIOUS_VERSION}")
+          if [[ "${INCREASED}" != "true" ]]; then
             echo "should_publish=false" >> "$GITHUB_OUTPUT"
             echo "Version did not increase from ${PREVIOUS_VERSION} to ${CURRENT_VERSION}; skipping publish."
             exit 0
@@ -92,7 +85,7 @@ jobs:
           echo "Release version bump detected: ${PREVIOUS_VERSION} -> ${CURRENT_VERSION}"
 
       - name: Run audit (warn on high)
-        run: bun audit --audit-level=high || true
+        run: npm audit --audit-level=high || true
 
   publish:
     needs: verify
@@ -100,32 +93,28 @@ jobs:
     runs-on: ubuntu-latest
     environment: publish
     permissions:
-      id-token: write  # Required for OIDC
+      id-token: write # Required for OIDC
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 22.22.1
           registry-url: "https://registry.npmjs.org"
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.3
+          package-manager-cache: false
 
       # Trusted publishing needs npm >= 11.5.1; npm 12 requires a newer Node than this workflow uses.
-      - name: Update npm
-        run: npm install -g npm@^11
+      - name: Setup npm
+        run: npm install -g npm@11.21.3
 
       - name: Install for publish
-        run: bun install --frozen-lockfile
+        run: npm ci
 
       - name: Verify package version is valid semver
         run: |
@@ -136,7 +125,7 @@ jobs:
           fi
 
       - name: Build for publish
-        run: bun run build
+        run: npm run build
 
       - name: Verify dist artifacts
         run: |
