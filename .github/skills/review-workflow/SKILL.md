@@ -1,4 +1,5 @@
 ---
+
 name: review-workflow
 description: "Use when reviewing a change, pull request, or implementation plan for this repo. Covers scope alignment, tests, regression risk, and repository-specific review output."
 argument-hint: "What should be reviewed?"
@@ -21,7 +22,7 @@ Use this skill for code review, change review, or pre-push review in this reposi
 
 - Scope and requirement alignment.
 - Tests added or updated, plus stated test results.
-- Biome lint and format check results (`bun run lint`).
+- Biome lint and format check results (`npm run lint`).
 - Risk and regression checks.
 - Adherence to TypeScript library best practices.
 - Adherence to SOLID principles.
